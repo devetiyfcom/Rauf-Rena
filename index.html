@@ -179,12 +179,24 @@ section.s{padding:58px 28px;text-align:center;position:relative}
 .venue .txt{color:#111;font-weight:600;text-shadow:0 0 10px rgba(255,255,255,.9),0 0 3px #fff}
 .venue .bigscript,.venue .subscript{text-shadow:0 0 14px rgba(255,255,255,.95)}
 .venue .btn{background:rgba(255,255,255,.6)}
+.snd{position:fixed;top:14px;left:max(14px,calc(50% - 206px));z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.snd svg{width:22px;height:22px}
+.snd .w{transition:opacity .3s}
+.snd.off .w{opacity:0}
+.snd.off .x{opacity:1}
+.snd .x{opacity:0}
+.snd:not(.off){animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(125,95,178,.18)}}
 footer{text-align:center;padding:22px 0 30px;background:#eceae6}
 footer a{display:inline-flex;align-items:center;gap:8px;color:#333;text-decoration:none;font-size:17px;letter-spacing:2px}
 footer svg{width:20px;height:20px}
 </style>
 </head>
 <body>
+<audio id="mus" src="music.mp3" loop preload="auto"></audio>
+<button class="snd off" id="snd" aria-label="Musiqi">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#222"/><g class="w"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="x"><path d="M17 9l5 6M22 9l-5 6"/></g></svg>
+</button>
 <div class="wrap">
 
 <!-- ================= GİRİŞ ================= -->
@@ -342,6 +354,14 @@ $('f').addEventListener('submit',async e=>{
  $('f').reset();$('ok').textContent='Arzunuz üçün təşəkkür edirik!';load();
 });
 load();
+
+/* musiqi */
+const mus=$('mus'),snd=$('snd');let userOff=false;
+function play(){mus.volume=.7;mus.play().then(()=>snd.classList.remove('off')).catch(()=>{});}
+function stop(){mus.pause();snd.classList.add('off');}
+snd.addEventListener('click',e=>{e.stopPropagation();if(mus.paused){userOff=false;play()}else{userOff=true;stop()}});
+play();
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(mus.paused&&!userOff)play()},{once:true,passive:true}));
 </script>
 </body>
 </html>
